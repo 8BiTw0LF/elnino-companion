@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
+using System.Security.Principal;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -26,6 +29,34 @@ class Program
 
     static async Task Main(string[] args)
     {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && !IsRunAsAdmin())
+        {
+            var exe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+            if (exe != null)
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = exe,
+                        Arguments = string.Join(" ", args),
+                        UseShellExecute = true,
+                        Verb = "runas"
+                    });
+                    return;
+                }
+                catch
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("This app requires administrator privileges (DNS port 53, HTTPS port 443).");
+                    Console.ResetColor();
+                    Console.WriteLine("Press any key to exit...");
+                    Console.ReadKey(true);
+                    return;
+                }
+            }
+        }
+
         Console.Title = "ElNino Companion";
         Console.ForegroundColor = ConsoleColor.Green;
         Console.WriteLine(@"
@@ -511,5 +542,12 @@ class Program
 
         LogError("Auto-send: timed out waiting for elfldr (4 minutes)");
         _autoSendPldMgr = false;
+    }
+
+    static bool IsRunAsAdmin()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        var principal = new WindowsPrincipal(identity);
+        return principal.IsInRole(WindowsBuiltInRole.Administrator);
     }
 }

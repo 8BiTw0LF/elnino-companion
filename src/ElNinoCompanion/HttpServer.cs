@@ -19,10 +19,21 @@ public class HttpServer
         _webRoot = webRoot;
         _cts = new CancellationTokenSource();
         _listener = new HttpListener();
-        _listener.Prefixes.Add($"http://+:{port}/");
-        _listener.Start();
+        try
+        {
+            _listener.Prefixes.Add($"http://+:{port}/");
+            _listener.Start();
+        }
+        catch (HttpListenerException)
+        {
+            _listener.Close();
+            _listener = new HttpListener();
+            _listener.Prefixes.Add($"http://{bindAddress}:{port}/");
+            _listener.Start();
+            Log?.Invoke($"Bound to {bindAddress} only (run as admin for all interfaces)");
+        }
         Task.Run(() => ListenLoop(_cts.Token));
-        Log?.Invoke($"HTTP server listening on {bindAddress}:{port}");
+        Log?.Invoke($"HTTP server listening on port {port}");
         Log?.Invoke($"Serving files from: {_webRoot}");
     }
 

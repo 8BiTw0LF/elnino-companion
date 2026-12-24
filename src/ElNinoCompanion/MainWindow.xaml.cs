@@ -71,13 +71,24 @@ public partial class MainWindow : Window
                 InstructionLabel.Visibility = Visibility.Visible;
                 AppendLog("All services started");
             }
+            catch (SocketException ex)
+            {
+                AppendLog($"Socket error: {ex.Message} (code {ex.SocketErrorCode})");
+                if (ex.SocketErrorCode == SocketError.AccessDenied || ex.SocketErrorCode == SocketError.AddressAlreadyInUse)
+                    AppendLog("Try: right-click ElNinoCompanion.exe > Run as administrator");
+                _http.Stop();
+                _dns.Stop();
+            }
+            catch (HttpListenerException ex)
+            {
+                AppendLog($"HTTP listener error: {ex.Message}");
+                AppendLog("Try: right-click ElNinoCompanion.exe > Run as administrator");
+                _http.Stop();
+                _dns.Stop();
+            }
             catch (Exception ex)
             {
-                AppendLog($"Failed to start: {ex.Message}");
-                if (ex.Message.Contains("access") || ex.Message.Contains("denied") || ex.Message.Contains("permission"))
-                {
-                    AppendLog("Try running as Administrator (right-click > Run as administrator)");
-                }
+                AppendLog($"Failed to start: {ex.GetType().Name}: {ex.Message}");
                 _http.Stop();
                 _dns.Stop();
             }
@@ -161,11 +172,13 @@ public partial class MainWindow : Window
 
     private void AppendLog(string msg)
     {
-        Dispatcher.Invoke(() =>
+        if (!Dispatcher.CheckAccess())
         {
-            LogOutput.Text += $"[{DateTime.Now:HH:mm:ss}] {msg}\n";
-            LogScroller.ScrollToEnd();
-        });
+            Dispatcher.BeginInvoke(() => AppendLog(msg));
+            return;
+        }
+        LogOutput.Text += $"[{DateTime.Now:HH:mm:ss}] {msg}\n";
+        LogScroller.ScrollToEnd();
     }
 
     protected override void OnClosed(EventArgs e)

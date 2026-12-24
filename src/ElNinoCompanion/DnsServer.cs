@@ -22,7 +22,9 @@ public class DnsServer
         _redirectTo = redirectTo;
         _upstream = upstream;
         _cts = new CancellationTokenSource();
-        _udp = new UdpClient(new IPEndPoint(bindAddress, 53));
+        _udp = new UdpClient();
+        _udp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+        _udp.Client.Bind(new IPEndPoint(bindAddress, 53));
         Task.Run(() => ListenLoop(_cts.Token));
         Log?.Invoke($"DNS server listening on {bindAddress}:53");
         Log?.Invoke($"Redirecting {_redirectDomain} -> {_redirectTo}");

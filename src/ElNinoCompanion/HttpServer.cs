@@ -21,6 +21,11 @@ public class HttpServer
 
     public event Action<string>? Log;
 
+    // Fired for every request with (clientAddress, rawUrl). Lets a host detect
+    // the PS5's address and the "auto=pldmgr" query without the HTTP server
+    // itself needing to know anything about payloads.
+    public event Action<IPAddress, string>? RequestReceived;
+
     public void Start(IPAddress bindAddress, string webRoot)
     {
         _webRoot = webRoot;
@@ -85,6 +90,7 @@ public class HttpServer
         {
             client.ReceiveTimeout = 30000;
             client.SendTimeout = 10000;
+            var remoteIp = ((IPEndPoint)client.Client.RemoteEndPoint!).Address;
             Stream stream = client.GetStream();
 
             if (useTls)
@@ -105,6 +111,8 @@ public class HttpServer
                 var request = Encoding.ASCII.GetString(buffer, 0, read);
                 var firstLine = request.Split('\n')[0];
                 var parts = firstLine.Split(' ');
+                var rawUrl = parts.Length > 1 ? parts[1] : "/";
+                RequestReceived?.Invoke(remoteIp, rawUrl);
                 var path = parts.Length > 1 ? parts[1].TrimStart('/') : "";
                 if (string.IsNullOrEmpty(path) || path == "/") path = "index.html";
 

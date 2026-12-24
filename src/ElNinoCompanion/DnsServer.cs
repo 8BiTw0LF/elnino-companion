@@ -124,8 +124,14 @@ public class DnsServer
 
         // header flags: response, authoritative, no recursion
         resp[2] = 0x84; resp[3] = 0x00;
-        // answer count = 1
+        // QDCOUNT stays 1 (copied from the query); ANCOUNT = 1
         resp[6] = 0x00; resp[7] = 0x01;
+        // NSCOUNT = 0 and ARCOUNT = 0. The query often carries an EDNS/OPT record
+        // in its Additional section (ARCOUNT=1); since the response body contains
+        // only the question + one answer, these counts must be zeroed or the packet
+        // is malformed and strict resolvers (e.g. the PS5) reject it.
+        resp[8] = 0x00; resp[9] = 0x00;
+        resp[10] = 0x00; resp[11] = 0x00;
 
         int pos = questionEnd;
         // name pointer to question

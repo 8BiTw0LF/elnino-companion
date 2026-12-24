@@ -43,7 +43,7 @@ jobs:
           body: |
             ## ElNino Companion ${{ github.ref_name }}
 
-            Windows app for PS5 jailbreak on firmware 14.00-14.23.
+            Windows app for PS5 jailbreak on firmware 14.00-14.40.
 
             **Features:**
             - DNS server redirects manuals.playstation.net to your PC

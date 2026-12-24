@@ -297,6 +297,12 @@ class Program
         {
             client.ReceiveTimeout = 30000;
             client.SendTimeout = 10000;
+            var remoteIp = ((IPEndPoint)client.Client.RemoteEndPoint!).Address;
+            if (_ps5Ip == null && !IPAddress.IsLoopback(remoteIp) && !remoteIp.Equals(_localIp))
+            {
+                _ps5Ip = remoteIp;
+                Log($"PS5 detected at {_ps5Ip} (from HTTP connection)");
+            }
             Stream stream = client.GetStream();
 
             if (useTls)

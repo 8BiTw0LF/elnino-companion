@@ -1,0 +1,61 @@
+name: Build Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - name: Rename APK
+        run: |
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          cp app/build/outputs/apk/debug/app-debug.apk "elnino-companion_${VERSION}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: elnino-companion_*.apk
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: elnino-companion_*.apk
+          generate_release_notes: false
+          body: |
+            ## ElNino Companion ${{ github.ref_name }}
+
+            Android app for PS5 jailbreak on firmware 14.00-14.23.
+
+            **Features:**
+            - Host ElNino's jailbreak page locally on your phone (no DNS, no ISP interference, no root)
+            - Send ELF payloads to your PS5 over TCP (port 9021)
+
+            **How to use:**
+            1. Install the APK
+            2. Connect your PS5 to the same network as your phone (or use your phone as a hotspot)
+            3. Open the app, tap Start Server
+            4. On your PS5 browser, navigate to the URL shown in the app
+            5. Use the Send tab to push payloads to your PS5
+
+            No root required. No DNS changes needed.

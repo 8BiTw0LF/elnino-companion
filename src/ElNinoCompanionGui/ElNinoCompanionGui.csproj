@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <RootNamespace>ElNinoCompanion</RootNamespace>
+    <AssemblyName>ElNinoCompanion</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+  </ItemGroup>
+
+  <!-- Reuse the platform-independent server logic from the shared project. -->
+  <ItemGroup>
+    <Compile Include="..\ElNinoCompanion\DnsServer.cs" Link="DnsServer.cs" />
+    <Compile Include="..\ElNinoCompanion\HttpServer.cs" Link="HttpServer.cs" />
+    <Compile Include="..\ElNinoCompanion\PayloadSender.cs" Link="PayloadSender.cs" />
+  </ItemGroup>
+
+  <!-- Embed the ElNino jailbreak page + payloads, extracted at runtime. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\www\**\*">
+      <Link>www\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <LogicalName>www/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\assets\elnino\**\*">
+      <Link>elnino\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <LogicalName>www/elnino/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

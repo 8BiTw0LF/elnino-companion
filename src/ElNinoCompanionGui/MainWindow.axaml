@@ -1,0 +1,89 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ElNinoCompanion.MainWindow"
+        Title="ElNino Companion"
+        Width="520" Height="680"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#0d1117"
+        FontFamily="monospace">
+
+    <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*">
+
+        <!-- Title -->
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <TextBlock Text="ElNino Companion" FontSize="22" FontWeight="Bold"
+                       Foreground="#4ade80" HorizontalAlignment="Center"/>
+            <TextBlock Text="DNS + HTTPS server for PS5 jailbreak" FontSize="11"
+                       Foreground="#8b949e" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Server card -->
+        <Border Grid.Row="1" Background="#161b22" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Server" Foreground="#4ade80" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                    <TextBlock Grid.Column="0" Text="Your PC IP:" Foreground="#8b949e" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="1" x:Name="IpLabel" Text="detecting..." Foreground="#e6edf3"
+                               FontSize="13" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+                    <TextBlock Grid.Column="0" Text="Status:" Foreground="#8b949e" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="1" x:Name="StatusLabel" Text="Stopped" Foreground="#f85149"
+                               FontSize="13" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Button x:Name="ToggleServerButton" Content="Start Server" Click="OnToggleServer"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Background="#4ade80" Foreground="Black" FontWeight="Bold" Padding="16,10"/>
+
+                <TextBlock x:Name="InstructionLabel" Margin="0,10,0,0" TextWrapping="Wrap"
+                           IsVisible="False" Foreground="#8b949e" FontSize="11"
+                           Text="PS5 setup:&#10;1. Settings &gt; Network &gt; Set Up Internet Connection&#10;2. Select your connection &gt; Advanced Settings&#10;3. Set DNS to Manual, Primary DNS = your PC IP above&#10;4. Settings &gt; User's Guide/Helpful Info &gt; User Guide&#10;5. The jailbreak page loads automatically"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Payload sender card -->
+        <Border Grid.Row="2" Background="#161b22" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Send Payload" Foreground="#4ade80" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                    <TextBlock Grid.Column="0" Text="PS5 IP:" Foreground="#8b949e" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="1" x:Name="Ps5IpBox" Text="172.20.10.2" FontSize="13"
+                             Background="#1f2630" Foreground="#e6edf3"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                    <TextBlock Grid.Column="0" x:Name="FileLabel" Text="No file selected"
+                               Foreground="#8b949e" FontSize="12" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" x:Name="PickFileButton" Content="Browse" Click="OnPickFile"
+                            Background="#1f2630" Foreground="#4ade80" Padding="12,6"/>
+                </Grid>
+
+                <Button x:Name="SendButton" Content="Send to PS5" Click="OnSend" IsEnabled="False"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Background="#4ade80" Foreground="Black" FontWeight="Bold" Padding="16,10"/>
+
+                <ProgressBar x:Name="SendProgress" Margin="0,8,0,0" Height="4"
+                             Minimum="0" Maximum="100" IsVisible="False"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Log -->
+        <Border Grid.Row="3" Background="#161b22" CornerRadius="12" Padding="12">
+            <Grid RowDefinitions="Auto,*">
+                <TextBlock Grid.Row="0" Text=">_ Log" Foreground="#4ade80" FontSize="12"
+                           FontWeight="Bold" Margin="0,0,0,6"/>
+                <TextBox Grid.Row="1" x:Name="LogOutput" IsReadOnly="True" AcceptsReturn="True"
+                         TextWrapping="Wrap" FontSize="11" Foreground="#8b949e" Background="#0d1117"
+                         BorderThickness="0" VerticalContentAlignment="Top"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

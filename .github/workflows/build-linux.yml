@@ -1,0 +1,79 @@
+name: Build Linux AppImage
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Publish self-contained Linux binary
+        run: |
+          cd src/ElNinoCompanionCli
+          dotnet publish -c Release -r linux-x64 --self-contained \
+            -p:PublishSingleFile=true -p:PublishTrimmed=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -o "$GITHUB_WORKSPACE/publish"
+
+      - name: Assemble AppDir
+        run: |
+          APPDIR="$GITHUB_WORKSPACE/AppDir"
+          mkdir -p "$APPDIR/usr/bin"
+          cp publish/ElNinoCompanion "$APPDIR/usr/bin/elnino-companion"
+          chmod +x "$APPDIR/usr/bin/elnino-companion"
+          cp assets/elnino/project-logo.png "$APPDIR/elnino-companion.png"
+          cp "$APPDIR/elnino-companion.png" "$APPDIR/.DirIcon"
+
+          cat > "$APPDIR/AppRun" <<'SH'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          # DNS(53)/HTTPS(443)/HTTP(80) are privileged ports and need root on Linux.
+          if [ "$(id -u)" -ne 0 ]; then
+            echo "Note: binding ports 53/443/80 needs root. Re-run with sudo if it fails." >&2
+          fi
+          exec "$HERE/usr/bin/elnino-companion" "$@"
+          SH
+          chmod +x "$APPDIR/AppRun"
+
+          cat > "$APPDIR/elnino-companion.desktop" <<'DESK'
+          [Desktop Entry]
+          Type=Application
+          Name=ElNino Companion
+          Comment=PS5 jailbreak companion: DNS redirect + HTTPS host + payload sender
+          Exec=elnino-companion
+          Icon=elnino-companion
+          Categories=Utility;
+          Terminal=true
+          StartupNotify=false
+          DESK
+
+      - name: Build AppImage
+        run: |
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          chmod +x appimagetool
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run \
+            "$GITHUB_WORKSPACE/AppDir" "ElNinoCompanion-linux-x86_64_${VERSION}.AppImage"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: ElNinoCompanion-linux-x86_64_*.AppImage
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ElNinoCompanion-linux-x86_64_*.AppImage

@@ -88,9 +88,7 @@ async function main() {
   }
 
   const auto_load_payload_manager = /(?:\?|&)auto=pldmgr\b/.test(window.location.search);
-  // The new auto mode uses the browser HTTP handoff after success. It must not
-  // activate the old native preflight guard in the boot script.
-  window.__ELNINO_LOAD_PAYLOAD_MANAGER = false;
+  window.__ELNINO_LOAD_PAYLOAD_MANAGER = auto_load_payload_manager;
 
   version.init();
 
@@ -150,13 +148,8 @@ async function main() {
   show_success();
   logger.info(`pid = ${result.verdict}`);
 
-  // Only the landing page's combined launcher enables this automatic handoff.
-  // ElNino itself has no secondary Payload Manager button.
   if (auto_load_payload_manager) {
-    await show_handoff_countdown(3);
-    await load_script('src/post-jailbreak.js');
-    logger.info('Loading Payload Manager through the local elfldr handoff...');
-    await post_jailbreak_handoff();
+    logger.info('Payload Manager will be loaded natively by the boot script.');
   }
 }
 //#endregion

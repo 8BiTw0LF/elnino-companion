@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElNino Companion</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#05060a;
+  color:#e0e0e0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.card{
+  background:#0b0e16;
+  border:1px solid #1a1f2e;
+  border-radius:16px;
+  padding:40px 32px;
+  max-width:420px;
+  width:100%;
+  text-align:center;
+}
+.logo{
+  width:80px;
+  height:80px;
+  margin:0 auto 20px;
+  display:block;
+}
+h1{
+  font-size:22px;
+  font-weight:700;
+  color:#fff;
+  margin-bottom:6px;
+}
+.sub{
+  font-size:13px;
+  color:#666;
+  margin-bottom:28px;
+}
+.btn{
+  display:block;
+  width:100%;
+  padding:14px 20px;
+  border:none;
+  border-radius:10px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  margin-bottom:12px;
+  text-decoration:none;
+  transition:opacity .15s;
+}
+.btn:hover{opacity:.85}
+.btn-primary{
+  background:#00C853;
+  color:#05060a;
+}
+.btn-secondary{
+  background:#1a1f2e;
+  color:#e0e0e0;
+  border:1px solid #2a2f3e;
+}
+.btn-label{
+  display:block;
+  font-size:15px;
+}
+.btn-hint{
+  display:block;
+  font-size:11px;
+  font-weight:400;
+  opacity:.7;
+  margin-top:4px;
+}
+.fw{
+  font-size:12px;
+  color:#444;
+  margin-top:16px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="/elnino/project-logo.png" alt="ElNino" class="logo">
+  <h1>ElNino Companion</h1>
+  <p class="sub">PS5 Jailbreak Launcher</p>
+
+  <a href="/elnino/index.html?auto=pldmgr" class="btn btn-primary">
+    <span class="btn-label">Jailbreak + Payload Manager</span>
+    <span class="btn-hint">Runs the chain then auto-loads Payload Manager</span>
+  </a>
+
+  <a href="/elnino/index.html" class="btn btn-secondary">
+    <span class="btn-label">Jailbreak Only</span>
+    <span class="btn-hint">Runs ElNino without loading Payload Manager after</span>
+  </a>
+
+  <a href="http://127.0.0.1:9021/__wkal_handoff" class="btn btn-secondary" id="pldmgr-btn" style="display:none">
+    <span class="btn-label">Open Payload Manager</span>
+    <span class="btn-hint">Already jailbroken, just open the dashboard</span>
+  </a>
+
+  <p class="fw" id="fw-info"></p>
+</div>
+
+<script>
+(async function() {
+  try {
+    var r = await Promise.race([
+      fetch('http://127.0.0.1:8084/', {mode:'no-cors',cache:'no-store'}),
+      new Promise(function(_,rej){setTimeout(function(){rej()},1200)})
+    ]);
+    var btn = document.getElementById('pldmgr-btn');
+    if (btn) {
+      btn.style.display = 'block';
+      btn.href = 'http://127.0.0.1:8084/';
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 bin/
 obj/
-publish/
-publish-trimmed/
+publish*/
 *.user
 *.suo
 .vs/
 *.zip
+*.pdb

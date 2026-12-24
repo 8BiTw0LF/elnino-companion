@@ -496,7 +496,7 @@ class Program
         byte[]? pldmgr = null;
         foreach (var name in assembly.GetManifestResourceNames())
         {
-            if (name.Contains("pldmgr") && name.EndsWith(".elf"))
+            if (name.Contains("pldmgr-ng") && name.EndsWith(".elf"))
             {
                 using var s = assembly.GetManifestResourceStream(name);
                 if (s == null) continue;
@@ -506,10 +506,27 @@ class Program
                 break;
             }
         }
+        if (pldmgr == null)
+        {
+            foreach (var name in assembly.GetManifestResourceNames())
+            {
+                if (name.Contains("pldmgr") && name.EndsWith(".elf"))
+                {
+                    using var s = assembly.GetManifestResourceStream(name);
+                    if (s == null) continue;
+                    using var ms = new MemoryStream();
+                    s.CopyTo(ms);
+                    pldmgr = ms.ToArray();
+                    break;
+                }
+            }
+        }
 
         if (pldmgr == null)
         {
-            var pldmgrPath = Path.Combine(_webRoot, "elnino", "payloads", "pldmgr_v0.6.6.elf");
+            var pldmgrPath = Path.Combine(_webRoot, "elnino", "payloads", "pldmgr-ng_v0.7.8.elf");
+            if (!File.Exists(pldmgrPath))
+                pldmgrPath = Path.Combine(_webRoot, "elnino", "payloads", "pldmgr_v0.6.6.elf");
             if (File.Exists(pldmgrPath))
                 pldmgr = await File.ReadAllBytesAsync(pldmgrPath);
         }

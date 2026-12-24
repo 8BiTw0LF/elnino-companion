@@ -1,6 +1,6 @@
 # ElNino Companion
 
-A single 23MB Windows exe for PS5 jailbreak on firmware 14.00-14.23. No install, no extra files, no internet needed after first run.
+A single Windows exe for PS5 jailbreak on firmware 14.00-14.40. No install, no extra files, no internet needed after first run.
 
 ## What it does
 

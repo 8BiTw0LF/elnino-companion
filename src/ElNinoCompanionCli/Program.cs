@@ -509,7 +509,7 @@ class Program
 
         if (pldmgr == null)
         {
-            var pldmgrPath = Path.Combine(_webRoot, "elnino", "pldmgr-ng_v0.7.8.elf");
+            var pldmgrPath = Path.Combine(_webRoot, "elnino", "payloads", "pldmgr_v0.6.6.elf");
             if (File.Exists(pldmgrPath))
                 pldmgr = await File.ReadAllBytesAsync(pldmgrPath);
         }

@@ -45,12 +45,6 @@ const logger = {
     try {
       const el = document.getElementById('restart-banner');
       if (el) el.hidden = false;
-      const button = document.getElementById('restart-retry-button');
-      if (button) {
-        button.onclick = () => {
-          window.location.href = '/app/index.html';
-        };
-      }
     } catch (ignore_restart) {}
   },
 };

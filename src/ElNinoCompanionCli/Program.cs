@@ -19,8 +19,10 @@ class Program
 {
     static readonly CancellationTokenSource _cts = new();
     static IPAddress? _localIp;
+    static IPAddress? _ps5Ip;
     static string _webRoot = "";
     static X509Certificate2? _cert;
+    static bool _autoSendPldMgr;
 
     static async Task Main(string[] args)
     {
@@ -157,7 +159,8 @@ class Program
 
                 if (domain != null && domain.Contains("manuals.playstation.net", StringComparison.OrdinalIgnoreCase))
                 {
-                    Log($"DNS: {domain} -> {_localIp} (intercepted)");
+                    _ps5Ip = result.RemoteEndPoint.Address;
+                    Log($"DNS: {domain} -> {_localIp} (intercepted, PS5 at {_ps5Ip})");
                     var response = BuildDnsResponse(data, _localIp!);
                     await udp.SendAsync(response, response.Length, result.RemoteEndPoint);
                 }
@@ -283,8 +286,15 @@ class Program
                 var request = Encoding.ASCII.GetString(buffer, 0, read);
                 var firstLine = request.Split('\n')[0];
                 var parts = firstLine.Split(' ');
-                var path = parts.Length > 1 ? parts[1].TrimStart('/') : "";
+                var rawUrl = parts.Length > 1 ? parts[1] : "/";
+                var path = rawUrl.TrimStart('/');
                 if (string.IsNullOrEmpty(path) || path == "/") path = "index.html";
+
+                if (path.Contains("elnino/index.html") && rawUrl.Contains("auto=pldmgr") && !_autoSendPldMgr)
+                {
+                    _autoSendPldMgr = true;
+                    _ = Task.Run(() => AutoSendPayloadManager());
+                }
 
                 path = path.Split('?')[0].Split('#')[0];
                 path = path.Replace('\\', '/');
@@ -434,5 +444,72 @@ class Program
         {
             LogError($"Send failed: {ex.Message}");
         }
+    }
+
+    static async Task AutoSendPayloadManager()
+    {
+        if (_ps5Ip == null)
+        {
+            LogError("Auto-send: PS5 IP not detected yet");
+            _autoSendPldMgr = false;
+            return;
+        }
+
+        var assembly = Assembly.GetExecutingAssembly();
+        byte[]? pldmgr = null;
+        foreach (var name in assembly.GetManifestResourceNames())
+        {
+            if (name.Contains("pldmgr") && name.EndsWith(".elf"))
+            {
+                using var s = assembly.GetManifestResourceStream(name);
+                if (s == null) continue;
+                using var ms = new MemoryStream();
+                s.CopyTo(ms);
+                pldmgr = ms.ToArray();
+                break;
+            }
+        }
+
+        if (pldmgr == null)
+        {
+            var pldmgrPath = Path.Combine(_webRoot, "elnino", "pldmgr-ng_v0.7.8.elf");
+            if (File.Exists(pldmgrPath))
+                pldmgr = await File.ReadAllBytesAsync(pldmgrPath);
+        }
+
+        if (pldmgr == null)
+        {
+            LogError("Auto-send: Payload Manager ELF not found in embedded resources");
+            _autoSendPldMgr = false;
+            return;
+        }
+
+        Log($"Waiting for elfldr on {_ps5Ip}:9021 (jailbreak must succeed first)...");
+
+        for (int attempt = 0; attempt < 120; attempt++)
+        {
+            if (_cts.IsCancellationRequested) return;
+            try
+            {
+                using var tcp = new TcpClient();
+                tcp.SendTimeout = 5000;
+                tcp.ReceiveTimeout = 5000;
+                await tcp.ConnectAsync(_ps5Ip, 9021);
+                using var stream = tcp.GetStream();
+                await stream.WriteAsync(pldmgr);
+                Console.ForegroundColor = ConsoleColor.Green;
+                Log($"Payload Manager sent to {_ps5Ip}:9021 ({pldmgr.Length} bytes)");
+                Console.ResetColor();
+                _autoSendPldMgr = false;
+                return;
+            }
+            catch
+            {
+                await Task.Delay(2000);
+            }
+        }
+
+        LogError("Auto-send: timed out waiting for elfldr (4 minutes)");
+        _autoSendPldMgr = false;
     }
 }

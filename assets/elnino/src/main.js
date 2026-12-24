@@ -88,7 +88,7 @@ async function main() {
   }
 
   const auto_load_payload_manager = /(?:\?|&)auto=pldmgr\b/.test(window.location.search);
-  window.__ELNINO_LOAD_PAYLOAD_MANAGER = auto_load_payload_manager;
+  window.__ELNINO_LOAD_PAYLOAD_MANAGER = false;
 
   version.init();
 
@@ -149,7 +149,7 @@ async function main() {
   logger.info(`pid = ${result.verdict}`);
 
   if (auto_load_payload_manager) {
-    logger.info('Payload Manager will be loaded natively by the boot script.');
+    logger.info('Payload Manager will be sent by ElNino Companion on your PC.');
   }
 }
 //#endregion

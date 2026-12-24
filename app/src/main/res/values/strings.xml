@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">ElNino Companion</string>
-    <string name="tab_host">Host</string>
-    <string name="tab_send">Send</string>
-</resources>

@@ -1,38 +1,47 @@
 # ElNino Companion
 
-Android app for PS5 jailbreak on firmware 14.00-14.23. No root required.
+Windows app for PS5 jailbreak on firmware 14.00-14.23. Run it, set your PS5 DNS, open User Guide, done.
 
 ## What it does
 
-Two features in one app:
+Three features in one app:
 
-**Host tab:** Runs a local HTTP server on your phone that serves the ElNino jailbreak page. Your PS5 browser connects directly to your phone instead of relying on DNS redirects. No ISP interference, no DNS tricks, works offline.
+**DNS Server:** Runs a local DNS server on your PC that redirects `manuals.playstation.net` to your PC. When your PS5 opens the User Guide, it loads ElNino instead. Bypasses ISP DNS hijacking since the redirect happens on your local network.
 
-**Send tab:** Sends ELF payloads to your PS5 over TCP (port 9021). Pick a file, enter your PS5's IP, tap send.
+**HTTP Server:** Serves the full ElNino jailbreak page from your PC. No internet connection needed after setup, works fully offline.
+
+**Payload Sender:** Sends ELF payloads to your PS5 over TCP (port 9021). Pick a file, enter your PS5's IP, hit send.
 
 ## How to use
 
-1. Install the APK from [Releases](../../releases)
-2. Connect your PS5 to the same network as your phone (or use your phone's hotspot)
-3. Open the app, go to the Host tab, tap **Start Server**
-4. On your PS5 browser, navigate to the URL shown in the app (e.g. `http://172.20.10.1:8080`)
-5. The jailbreak runs from your phone, no internet needed
+1. Download `ElNinoCompanion-win-x64.zip` from [Releases](../../releases)
+2. Extract the zip and run `ElNinoCompanion.exe` (right-click > Run as administrator)
+3. Click **Start Server**
+4. On your PS5: Settings > Network > Set Up Internet Connection > your connection > Advanced Settings
+5. Set DNS to Manual, Primary DNS = your PC's IP (shown in the app)
+6. On your PS5: Settings > User's Guide/Helpful Info > User Guide
+7. The jailbreak page loads automatically
 
-To send a payload (e.g. the ElNino Autoloader installer), switch to the Send tab.
+To send a payload, use the Send Payload section at the bottom.
+
+## Why run as administrator?
+
+The DNS server needs port 53, which Windows reserves for system use. Running as administrator lets the app bind to that port. The HTTP server on port 80 also needs it.
 
 ## Why this exists
 
-Some ISPs hijack DNS queries, which breaks the standard "set your DNS to X" method for loading ElNino on your PS5. This app bypasses DNS entirely by hosting the page locally on your phone. It also helps people without a PC who need to send their first payload.
+Some ISPs hijack DNS queries, which breaks the standard "set your DNS to X" method for loading ElNino on your PS5. This app runs the DNS server locally on your own network, so your ISP never sees the query. It also bundles the payload sender for convenience.
 
 ## Building
 
-The APK is built automatically by GitHub Actions. To build locally:
+Requires .NET 9 SDK or later.
 
 ```
-gradle assembleDebug
+cd src/ElNinoCompanion
+dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
 ```
 
-Requires JDK 17 and the Android SDK.
+The output goes to `publish/`.
 
 ## Credits
 

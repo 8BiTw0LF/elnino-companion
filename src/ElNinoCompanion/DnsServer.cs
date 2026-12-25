@@ -17,6 +17,11 @@ public class DnsServer
 
     public event Action<string>? Log;
 
+    // When true (default), every domain other than the redirect target is answered
+    // with NXDOMAIN, cutting the PS5 off from the internet during the jailbreak.
+    // Set false to forward unmatched queries upstream instead.
+    public bool BlockInternet { get; set; } = true;
+
     public void Start(IPAddress bindAddress, IPAddress redirectTo, IPAddress upstream)
     {
         _redirectTo = redirectTo;
@@ -68,6 +73,17 @@ public class DnsServer
                 var response = BuildResponse(query, _redirectTo);
                 await _udp!.SendAsync(response, response.Length, remote);
             }
+            else if (BlockInternet)
+            {
+                // Isolate the PS5: answer every other domain with NXDOMAIN so the
+                // console cannot reach Sony or the internet during the jailbreak.
+                // Background traffic/telemetry can otherwise disturb the exploit's
+                // heap grooming and hurt reliability.
+                if (domain != null)
+                    Log?.Invoke($"DNS blocked (no internet): {domain}");
+                var response = BuildNxDomain(query);
+                await _udp!.SendAsync(response, response.Length, remote);
+            }
             else
             {
                 var response = await ForwardToUpstream(query);
@@ -93,6 +109,26 @@ public class DnsServer
             return result.Buffer;
         }
         catch { return null; }
+    }
+
+    // Builds an NXDOMAIN (name does not exist) response: question echoed back,
+    // no answer/authority/additional records, so the PS5 treats the domain as
+    // unreachable and cannot use it to reach the internet.
+    private static byte[] BuildNxDomain(byte[] query)
+    {
+        int questionEnd = 12;
+        while (questionEnd < query.Length && query[questionEnd] != 0) questionEnd += query[questionEnd] + 1;
+        questionEnd += 5; // null label + qtype(2) + qclass(2)
+        if (questionEnd > query.Length) questionEnd = query.Length;
+
+        var resp = new byte[questionEnd];
+        Array.Copy(query, resp, questionEnd);
+
+        resp[2] = 0x81; resp[3] = 0x83; // QR=1, RD=1, RA=1, RCODE=3 (NXDOMAIN)
+        resp[6] = 0x00; resp[7] = 0x00; // ANCOUNT = 0
+        resp[8] = 0x00; resp[9] = 0x00; // NSCOUNT = 0
+        resp[10] = 0x00; resp[11] = 0x00; // ARCOUNT = 0
+        return resp;
     }
 
     private static string? ExtractDomain(byte[] packet)
